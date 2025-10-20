@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Для Саши — Путешествие от Вадима</title>
+  <style>
+    :root{
+      --bg:#071020;
+      --card:linear-gradient(180deg,#071225 0%, #08182b 100%);
+      --accent:#ff6b81;
+      --muted:#b9c0d6;
+      --text:#f6f7fb;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:
+      radial-gradient(800px 400px at 10% 10%, rgba(255,107,129,0.06), transparent),
+      linear-gradient(180deg,#020517 0%, #071225 70%); color:var(--text)}
+    .wrap{max-width:880px;margin:18px auto;padding:18px}
+    .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 10px 40px rgba(2,6,23,0.6)}
+    header{display:flex;gap:12px;align-items:center}
+    .logo{width:66px;height:66px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#ff9db1);display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 8px 30px rgba(255,107,129,0.12)}
+    .logo span{font-size:22px}
+    h1{margin:0;font-size:18px}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+    main{min-height:420px;padding:18px 6px}
+    .scene{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+    .narr{font-size:16px;line-height:1.6}
+    .line{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);width:100%}
+    .choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+    button.choice{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);padding:12px 16px;border-radius:12px;color:var(--text);cursor:pointer;font-weight:600;min-width:170px}
+    .controls{display:flex;gap:10px;align-items:center;margin-top:10px}
+    .small{font-size:13px;color:var(--muted)}
+    .final{padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 8px 30px rgba(2,6,23,0.5);width:100%}
+    .final h2{margin:0 0 8px 0;font-size:18px}
+    .confess{white-space:pre-wrap;font-size:16px;line-height:1.6;color:var(--text)}
+    .audio-toggle{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.01);cursor:pointer}
+    .mute{opacity:0.6}
+    @media (max-width:560px){.logo{width:54px;height:54px}.narr{font-size:15px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="Романтическая история для Саши">
+      <header>
+        <div class="logo"><span>V♥S</span></div>
+        <div>
+          <h1>Для Саши — Путешествие</h1>
+          <p class="lead">Эта игра — подарок. Нажимай на кнопки и проходи путь — в конце тебя ждёт послание от Вадима.</p>
+        </div>
+        <div style="margin-left:auto" class="controls">
+          <div id="audioBtn" class="audio-toggle mute" title="Включить/выключить музыку">▶️ Музыка</div>
+        </div>
+      </header>
+
+      <main id="main">
+        <!-- scenes injected here -->
+      </main>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div class="small">Имена: <strong>Вадим</strong> → <strong>Саша (Солнышко)</strong></div>
+        <div class="small">Интерактивная визуальная новелла • Прохождение</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Scenes told as if addressed to Саша; narrator voice — Вадим.
+    const scenes = [
+      {
+        id:'start',
+        title:'Подарок для тебя',
+        text: `Привет, Солнышко. Я сделал эту игру для тебя — маленький путь, который отражает то, как ты стала светом в моей жизни. Нажми "Начать", чтобы пройти его.`,
+        choices:[
+          {text:'Начать', goto:'first'}
+        ]
+      },
+      {
+        id:'first',
+        title:'Первое чудо',
+        text:`Ты знаешь, почему я сделал для тебя эту игру? Потому что каждое твоё «привет» — уже маленькое чудо. Мне нравится, как ты улыбаешься, и как от этого улыбки мир становится теплее.`,
+        choices:[
+          {text:'Вспомнить улыбку', goto:'memory1'},
+          {text:'Сказать спасибо', goto:'memory2'}
+        ]
+      },
+      {
+        id:'memory1',
+        title:'Воспоминание',
+        text:`Я вспоминаю, как впервые увидел твою улыбку: она была искренней, и мне сразу стало ясно — это важно. С того момента многое внутри изменилось.`,
+        choices:[
+          {text:'Подойти ближе', goto:'bond'},
+          {text:'Хранить в сердце', goto:'bond'}
+        ]
+      },
+      {
+        id:'memory2',
+        title:'Теплые слова',
+        text:`Иногда одно тёплое слово от тебя меняет весь день. Ты даёшь мне силы и радость — и я хочу, чтобы ты всегда знала это.`,
+        choices:[
+          {text:'Обнять мысленно', goto:'bond'},
+          {text:'Пояснить почему', goto:'bond'}
+        ]
+      },
+      {
+        id:'bond',
+        title:'Путь рядом',
+        text:`Мы прошли рядом небольшую часть пути — с шутками, молчанием, прогулками. Для меня важно одно: быть рядом, когда тебе нужно, и радоваться вместе с тобой.`,
+        choices:[
+          {text:'Пообещать поддержку', goto:'challenge'},
+          {text:'Мечтать вместе', goto:'challenge'}
+        ]
+      },
+      {
+        id:'challenge',
+        title:'Про трудности',
+        text:`Я знаю, бывают дни, когда тебе грустно или ты сомневаешься. Мне больно видеть, как ты говоришь о себе плохо. Помни — для меня ты идеальная, и я хочу помочь тебе поверить в себя.`,
+        choices:[
+          {text:'Пообещать помочь', goto:'future'},
+          {text:'Держать руку', goto:'future'}
+        ]
+      },
+      {
+        id:'future',
+        title:'Наше будущее',
+        text:`Я представляю нас вместе: дом, привычки, маленькие ритуалы и большое доверие. Моя самая большая мечта — сделать тебя счастливой и создать с тобой семью.`,
+        choices:[
+          {text:'Перейти к посланию', goto:'final'},
+          {text:'Прочитать ещё раз', goto:'start'}
+        ]
+      },
+      {
+        id:'final',
+        title:'Послание',
+        text:`final`,
+        choices:[]
+      }
+    ];
+
+    const main = document.getElementById('main');
+
+    function render(sceneId){
+      const s = scenes.find(x=>x.id===sceneId);
+      if(!s) return;
+      main.innerHTML = '';
+
+      const container = document.createElement('div');
+      container.className='scene';
+
+      const title = document.createElement('div');
+      title.className='line';
+      title.style.fontWeight='700';
+      title.textContent = s.title;
+      container.appendChild(title);
+
+      const text = document.createElement('div');
+      text.className='narr';
+      text.textContent = s.text;
+      container.appendChild(text);
+
+      if(s.id === 'final'){
+        const finalBox = document.createElement('div');
+        finalBox.className='final';
+        const h = document.createElement('h2');
+        h.textContent = 'Для Саши — от Вадима';
+        finalBox.appendChild(h);
+
+        const confess = document.createElement('div');
+        confess.className='confess';
+        confess.textContent = FINAL_TEXT;
+        finalBox.appendChild(confess);
+
+        const controls = document.createElement('div');
+        controls.style.marginTop='12px';
+        controls.className='choices';
+
+        const again = document.createElement('button');
+        again.className='choice';
+        again.textContent = 'Прочитать ещё раз';
+        again.onclick = ()=>render('start');
+        controls.appendChild(again);
+
+        const download = document.createElement('button');
+        download.className='choice';
+        download.textContent = 'Скачать послание (текст)';
+        download.onclick = downloadText;
+        controls.appendChild(download);
+
+        finalBox.appendChild(controls);
+        container.appendChild(finalBox);
+
+        createHearts();
+      } else {
+        const choices = document.createElement('div');
+        choices.className='choices';
+        s.choices.forEach(c=>{
+          const b = document.createElement('button');
+          b.className='choice';
+          b.textContent = c.text;
+          b.onclick = ()=>render(c.goto);
+          choices.appendChild(b);
+        });
+        container.appendChild(choices);
+      }
+
+      main.appendChild(container);
+    }
+
+    // Simple hearts effect
+    function createHearts(){
+      const N = 14;
+      for(let i=0;i<N;i++){
+        const h = document.createElement('div');
+        h.className='heart';
+        h.style.position='fixed';
+        h.style.width='14px';
+        h.style.height='14px';
+        h.style.background= 'var(--accent)';
+        h.style.left = (10 + Math.random()*80)+'%';
+        h.style.top = (20 + Math.random()*60)+'%';
+        h.style.opacity = 0;
+        h.style.transform = 'rotate(45deg)';
+        h.style.borderRadius = '3px';
+        document.body.appendChild(h);
+        setTimeout(()=>{ h.style.transition='all 1.8s ease'; h.style.opacity=0.95; h.style.transform='translateY(-60px) rotate(45deg) scale(1.6)'; }, 120 + i*110);
+        setTimeout(()=>{ h.style.opacity=0; }, 2200 + i*60);
+        setTimeout(()=>{ h.remove(); }, 3000 + i*80);
+      }
+    }
+
+    // Download final text as .txt file
+    function downloadText(){
+      const blob = new Blob([FINAL_TEXT], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'poslanie_dlya_sashi.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Background ambient music via WebAudio (simple pad)
+    let audioCtx, masterGain, osc1, osc2, isPlaying=false, lfo;
+    const audioBtn = document.getElementById('audioBtn');
+
+    function initAudio(){
+      try{
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0;
+        masterGain.connect(audioCtx.destination);
+
+        // Two detuned oscillators for pad
+        osc1 = audioCtx.createOscillator();
+        osc2 = audioCtx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.value = 220; // A3
+        osc2.frequency.value = 277.18; // C#4 detuned for warmth
+
+        const gain1 = audioCtx.createGain(); gain1.gain.value = 0.15;
+        const gain2 = audioCtx.createGain(); gain2.gain.value = 0.12;
+
+        // Simple lowpass filter for softness
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 900;
+
+        // Subtle amplitude modulation via LFO
+        lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.1;
+        lfoGain.gain.value = 0.08;
+
+        osc1.connect(gain1); gain1.connect(filter);
+        osc2.connect(gain2); gain2.connect(filter);
+        filter.connect(masterGain);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(gain1.gain);
+        lfoGain.connect(gain2.gain);
+
+        // Start nodes
+        osc1.start();
+        osc2.start();
+        lfo.start();
+
+        // Fade in gently
+        masterGain.gain.linearRampToValueAtTime(0.0, audioCtx.currentTime);
+      }catch(e){
+        console.warn('Audio init failed', e);
+      }
+    }
+
+    function toggleAudio(){
+      if(!audioCtx) initAudio();
+      if(!isPlaying){
+        // resume context on user gesture
+        audioCtx.resume().then(()=>{
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 0.6);
+          isPlaying = true;
+          audioBtn.textContent = '⏸ Музыка';
+          audioBtn.classList.remove('mute');
+        });
+      } else {
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.0, audioCtx.currentTime + 0.6);
+        isPlaying = false;
+        audioBtn.textContent = '▶️ Музыка';
+        audioBtn.classList.add('mute');
+      }
+    }
+
+    audioBtn.addEventListener('click', toggleAudio);
+
+    // Final confession text (exactly as provided)
+    const FINAL_TEXT = `Саша, Солнышко моё, Любовь моя, я тебя безумно сильно люблю. За всю свою жизнь я никогда не испытывал таких сильных эмоций. Я никогда не испытывал тех эмоций, которые даёшь мне ты. С приходом тебя в мою жизнь, она поменялась в лучшую сторону. Я как будто обрёл счастье и у меня появилась смысл жизнь: сделать тебя нашу будущую семью счастливыми. На самом деле мне очень грустно, когда ты про себя говоришь плохо. В моих глазах ты просто идеальная. Если ты как-то сомневаешься в себе, то просто перечитай мой пост в тгк, я в него вложил свою душу. В тебе прекрасно всё. Твои внутренние и внешние качества шикарны. Я тебя безумно сильно ценю и дорожу тобой. Ради тебя я готов на всё. Я безумно сильно надеюсь, что мы с тобой справимся со всеми трудностями и сможем стать полноценной счастливой семьёй. Я тебя безумно сильно люблю и буду с тобой до конца❤️.`;
+
+    // Start at initial scene
+    render('start');
+  </script>
+</body>
+</html>
